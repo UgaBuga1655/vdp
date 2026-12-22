@@ -108,9 +108,9 @@ class TeachersWidget(QWidget):
         top_row = QHBoxLayout()
         self.list = QComboBox(self)
         self.list.currentIndexChanged.connect(self.load_teacher_av)
-        # self.list.setEditable(True)
-        # self.list.setInsertPolicy(QComboBox.InsertAtCurrent)
-        # self.list.lineEdit().returnPressed.connect(self.update_teacher_name)
+        self.list.setEditable(True)
+        self.list.setInsertPolicy(QComboBox.InsertAtCurrent)
+        self.list.lineEdit().editingFinished.connect(self.update_teacher_name)
         top_row.addWidget(self.list)
 
         self.new_teacher_btn = QPushButton('Dodaj Nauczyciela')
@@ -165,7 +165,7 @@ class TeachersWidget(QWidget):
             try:
                 teacher = self.db.create_teacher(teacher_name)
                 self.list.addItem(teacher_name, teacher)
-                self.list.setCurrentText(teacher_name)
+                self.list.setCurrentIndex(self.list.count()-1)
             except IntegrityError:
                 QMessageBox.warning(self, 'Uwaga', 'Taki nauczyciel już istnieje')
 
@@ -178,7 +178,7 @@ class TeachersWidget(QWidget):
             self.db.update_teacher_name(teacher, teacher_name)
         except IntegrityError:
             QMessageBox.warning(self, 'Uwaga', 'Taki nauczyciel już istnieje')
-        # self.load_data(self.data)
+        self.load_data(self.db)
 
 
 
@@ -250,14 +250,16 @@ class TeachersWidget(QWidget):
 
 
     def load_data(self, db):
-        opened_teacher = self.list.currentText()
+        opened_teacher = self.list.currentIndex()
         self.db = db
         self.list.clear()
         for teacher in self.db.all_teachers():
             self.list.addItem(teacher.name, teacher)
         if self.list.currentText():
             self.frame.show()
-        try:
-            self.list.setCurrentText(opened_teacher)
-        except:
-            pass
+        if opened_teacher > 0:
+            self.list.setCurrentIndex(opened_teacher)
+            print(opened_teacher)
+        else:
+            self.list.setCurrentIndex(0)
+            print('first')
