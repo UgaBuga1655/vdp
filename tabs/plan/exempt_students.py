@@ -23,13 +23,28 @@ class ExemptStudents(QDialog):
 
         students.sort(key= lambda s: locale.strxfrm(s.name))
         busy_students = self.db.get_busy_students(block)
+
+            
+
+        checkboxes = []
+        toggle_all = QCheckBox('Wszyscy')
+        student_layout.addWidget(toggle_all)
+
         for student in students:
             check_box = QCheckBox(student.name)
+            checkboxes.append(check_box)
             if student in busy_students:
                 check_box.setEnabled(False)
             check_box.setChecked(block in student.non_mandatory_blocks)
             check_box.toggled.connect(self.exempt_student(student))
             student_layout.addWidget(check_box)
+
+        def exempt_all(exempt):
+            for checkbox in checkboxes:
+                checkbox.setChecked(exempt)
+
+        toggle_all.toggled.connect(exempt_all)
+                
 
         button_box = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok)
         button_box.accepted.connect(self.accept)

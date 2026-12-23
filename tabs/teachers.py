@@ -259,7 +259,5 @@ class TeachersWidget(QWidget):
             self.frame.show()
         if opened_teacher > 0:
             self.list.setCurrentIndex(opened_teacher)
-            print(opened_teacher)
         else:
             self.list.setCurrentIndex(0)
-            print('first')
