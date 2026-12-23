@@ -256,7 +256,8 @@ class ClassesWidget(QWidget):
                     label.delete.connect(self.delete_subject)
                     label.edit.connect(self.edit_subject)
                     label.copy.connect(self.copy_subject)
-                    label.move_subject.connect(self.move_subject)
+                    move_target = my_class if subject.class_ is None else subclass
+                    label.move_subject.connect(self.move_subject_to(move_target))
                     student_list.addWidget(label, 1, col)
                     self.labels[subject].append(label)
                 else:
@@ -388,10 +389,11 @@ class ClassesWidget(QWidget):
         self.db.delete_subject(subject)
         self.load_class()
 
-    def move_subject(self, subject: Subject):
-        class_ = subject.absolute_class()
-        self.db.move_subject(subject, class_, clear_students=False)
-        self.load_class()
+    def move_subject_to(self, target: Class | Subclass):
+        def func(subject):
+            self.db.move_subject(subject, target, clear_students=False)
+            self.load_class()
+        return func
     
     def edit_subject(self, subject):
         if not subject:

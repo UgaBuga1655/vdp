@@ -49,10 +49,14 @@ class SubjectLabel(VerticalLabel):
         menu.addAction(action_copy)
 
         if self.subject.subclass:
-
             action_move = QAction('Przenieś do wspólnych', self)
             action_move.triggered.connect(lambda: self.move_subject.emit(self.subject))
-            menu.addAction(action_move)
+
+        else:
+            action_move = QAction('Przenieś do podstawowych', self)
+            action_move.triggered.connect(lambda: self.move_subject.emit(self.subject))
+
+        menu.addAction(action_move)
 
         action_delete = QAction("Usuń", self)
         action_delete.triggered.connect(lambda: self.delete.emit(self.subject))

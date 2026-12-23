@@ -177,6 +177,9 @@ class Data(QObject):
             subject.subclass = target
         else:
             subject.class_ = target
+        for student in subject.students:
+            if student not in target.students:
+                student.subjects.remove(subject)
         self.session.commit()
 
 
